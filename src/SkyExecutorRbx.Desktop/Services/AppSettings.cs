@@ -124,7 +124,7 @@ public static class SettingsValidator
         var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "Space", "LeftControl", "RightControl", "LeftShift", "RightShift",
-            "Tab", "Enter", "Escape", "Backspace", "CapsLock"
+            "Tab", "Return", "Escape", "Backspace", "CapsLock"
         };
 
         for (char c = 'A'; c <= 'Z'; c++)
