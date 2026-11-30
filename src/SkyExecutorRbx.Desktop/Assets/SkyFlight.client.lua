@@ -1,5 +1,6 @@
--- SkyExecutorRbx Flight Lab - local input layer
+-- SkyExecutorRbx Flight Lab - local input and camera layer
 -- Install as a LocalScript in StarterPlayer > StarterPlayerScripts.
+-- Camera Lock changes only CameraSubject; it does not override Shift Lock mouse settings.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,32 +15,87 @@ local CONFIG = {
     RightKey = Enum.KeyCode.__RIGHT_KEY__,
     AscendKey = Enum.KeyCode.__ASCEND_KEY__,
     DescendKey = Enum.KeyCode.__DESCEND_KEY__,
-    LockKey = Enum.KeyCode.__LOCK_KEY__,
+    CameraLockKey = Enum.KeyCode.__LOCK_KEY__,
+    CameraTargetName = "__TARGET_USERNAME__",
 }
 
 local player = Players.LocalPlayer
 local remote = ReplicatedStorage:WaitForChild("SkyFlightRemote")
 local flightActive = false
-local positionLocked = false
+local cameraLockActive = false
 local lastSend = 0
 local SEND_INTERVAL = 0.05
 
-local function toggleFlight()
-    flightActive = not flightActive
-    if not flightActive then
-        positionLocked = false
-        remote:FireServer("Lock", false)
+local function getOwnHumanoid()
+    local character = player.Character
+    if not character then
+        return nil
     end
-    remote:FireServer("Activate", flightActive)
+    return character:FindFirstChildOfClass("Humanoid")
 end
 
-local function toggleLock()
-    if not flightActive then
+local function getCamera()
+    return workspace.CurrentCamera
+end
+
+local function findCameraTarget()
+    local targetName = string.lower(string.gsub(CONFIG.CameraTargetName, "^%s*(.-)%s*$", "%1"))
+    if targetName == "" then
+        return nil
+    end
+
+    for _, candidate in ipairs(Players:GetPlayers()) do
+        if candidate ~= player and string.lower(candidate.Name) == targetName then
+            return candidate
+        end
+    end
+
+    return nil
+end
+
+local function restoreOwnCamera()
+    local camera = getCamera()
+    local ownHumanoid = getOwnHumanoid()
+    if camera and ownHumanoid then
+        -- Keep CameraType unchanged (normally Custom) so Roblox camera controls,
+        -- including Shift Lock, retain control of mouse behaviour and rotation.
+        camera.CameraSubject = ownHumanoid
+    end
+end
+
+local function setCameraLock(enabled)
+    if not enabled then
+        cameraLockActive = false
+        restoreOwnCamera()
         return
     end
 
-    positionLocked = not positionLocked
-    remote:FireServer("Lock", positionLocked)
+    local target = findCameraTarget()
+    local targetHumanoid = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
+    if not targetHumanoid or targetHumanoid.Health <= 0 then
+        warn("[SkyExecutorRbx] Camera target not found or has no living Humanoid. Check the exact Roblox username in the desktop app.")
+        cameraLockActive = false
+        return
+    end
+
+    local camera = getCamera()
+    if not camera then
+        return
+    end
+
+    cameraLockActive = true
+    -- Do not set CameraType.Scriptable and do not touch UserInputService.MouseBehavior.
+    -- The default Roblox camera controller remains active, so Shift Lock stays available.
+    camera.CameraSubject = targetHumanoid
+end
+
+local function toggleCameraLock()
+    setCameraLock(not cameraLockActive)
+end
+
+local function toggleFlight()
+    flightActive = not flightActive
+    remote:FireServer("Activate", flightActive)
 end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
@@ -49,8 +105,8 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 
     if input.KeyCode == CONFIG.ToggleKey then
         toggleFlight()
-    elseif input.KeyCode == CONFIG.LockKey then
-        toggleLock()
+    elseif input.KeyCode == CONFIG.CameraLockKey then
+        toggleCameraLock()
     end
 end)
 
@@ -69,15 +125,7 @@ RunService.Heartbeat:Connect(function()
     end
     lastSend = now
 
-    if positionLocked then
-        remote:FireServer("Move", {
-            Direction = Vector3.zero,
-            Look = Vector3.new(0, 0, -1),
-        })
-        return
-    end
-
-    local camera = workspace.CurrentCamera
+    local camera = getCamera()
     if not camera then
         return
     end
@@ -124,7 +172,45 @@ RunService.Heartbeat:Connect(function()
     })
 end)
 
+local function watchTarget(candidate)
+    candidate.CharacterAdded:Connect(function(character)
+        if not cameraLockActive then
+            return
+        end
+
+        local humanoid = character:WaitForChild("Humanoid", 10)
+        if humanoid and cameraLockActive then
+            local camera = getCamera()
+            if camera then
+                camera.CameraSubject = humanoid
+            end
+        end
+    end)
+end
+
+for _, candidate in ipairs(Players:GetPlayers()) do
+    if candidate ~= player then
+        watchTarget(candidate)
+    end
+end
+
+Players.PlayerAdded:Connect(function(candidate)
+    if candidate ~= player then
+        watchTarget(candidate)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(leavingPlayer)
+    if cameraLockActive and string.lower(leavingPlayer.Name) == string.lower(CONFIG.CameraTargetName) then
+        cameraLockActive = false
+        restoreOwnCamera()
+    end
+end)
+
 player.CharacterAdded:Connect(function()
     flightActive = false
-    positionLocked = false
+    if cameraLockActive then
+        cameraLockActive = false
+    end
+    task.defer(restoreOwnCamera)
 end)
