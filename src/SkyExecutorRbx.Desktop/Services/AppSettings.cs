@@ -14,6 +14,7 @@ public sealed class AppSettings
     public string AscendKey { get; set; } = "Space";
     public string DescendKey { get; set; } = "LeftControl";
     public string LockKey { get; set; } = "L";
+    public string CameraTargetName { get; set; } = "";
     public string RobloxUserId { get; set; } = "";
 }
 
@@ -93,6 +94,26 @@ public static class SettingsValidator
         {
             error = $"The {duplicate.Key} key is assigned more than once.";
             return false;
+        }
+
+        if (settings.LockKey is "LeftShift" or "RightShift")
+        {
+            error = "Camera Lock cannot use Shift because Roblox Shift Lock must remain available.";
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(settings.CameraTargetName))
+        {
+            var target = settings.CameraTargetName.Trim();
+            if (target.Length is < 3 or > 20 ||
+                target.Any(ch => !((ch >= 'A' && ch <= 'Z') ||
+                                   (ch >= 'a' && ch <= 'z') ||
+                                   (ch >= '0' && ch <= '9') ||
+                                   ch == '_')))
+            {
+                error = "Camera target must be a Roblox username (3–20 letters, numbers, or underscores).";
+                return false;
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(settings.RobloxUserId) &&
