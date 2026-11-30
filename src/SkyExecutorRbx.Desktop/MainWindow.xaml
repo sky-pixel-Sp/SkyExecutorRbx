@@ -1,0 +1,260 @@
+<Window x:Class="SkyExecutorRbx.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SkyExecutorRbx" Width="1180" Height="760" MinWidth="980" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="#090C14" Foreground="#F4F6FC" FontFamily="Segoe UI"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Border BorderBrush="#293247" BorderThickness="1" Background="#090C14">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Background="#0D121E" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                    <Border Width="27" Height="27" CornerRadius="8" Background="#8B5CF6" Margin="0,0,10,0">
+                        <TextBlock Text="S" Foreground="White" FontSize="16" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="SKY" FontSize="13" FontWeight="ExtraBold" Foreground="#F5F3FF"/>
+                    <TextBlock Text="EXECUTOR" FontSize="13" FontWeight="SemiBold" Foreground="#A78BFA" Margin="5,0,0,0"/>
+                    <TextBlock Text="RBX" FontSize="10" FontWeight="Bold" Foreground="#7F8BA2" Margin="7,2,0,0"/>
+                    <Border Background="#172235" CornerRadius="5" Padding="7,3" Margin="14,0,0,0">
+                        <TextBlock Text="FLIGHT LAB · STUDIO MODE" FontSize="9" FontWeight="Bold" Foreground="#B9A4FF"/>
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0">
+                    <Button Content="—" Width="36" Height="30" Padding="0" Background="Transparent" BorderBrush="Transparent" Click="WindowMin_Click"/>
+                    <Button Content="□" Width="36" Height="30" Padding="0" Background="Transparent" BorderBrush="Transparent" Click="WindowMax_Click"/>
+                    <Button Content="×" Width="36" Height="30" Padding="0" Background="Transparent" BorderBrush="Transparent" Click="WindowClose_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="222"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="#0D121E" BorderBrush="#1D2738" BorderThickness="0,0,1,0">
+                    <DockPanel LastChildFill="True">
+                        <StackPanel DockPanel.Dock="Top" Margin="17,22,17,15">
+                            <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="Bold" Foreground="#65738B" Margin="8,0,0,12"/>
+                            <Button Content="◈   Overview" HorizontalContentAlignment="Left" Margin="0,2" Background="#20203A" BorderBrush="#463B70" Click="NavOverview_Click"/>
+                            <Button Content="✦   Flight Lab" HorizontalContentAlignment="Left" Margin="0,2" Background="Transparent" BorderBrush="Transparent" Click="NavFlight_Click"/>
+                            <Button Content="⌘   Keybinds" HorizontalContentAlignment="Left" Margin="0,2" Background="Transparent" BorderBrush="Transparent" Click="NavKeybinds_Click"/>
+                            <Button Content="▣   Studio Setup" HorizontalContentAlignment="Left" Margin="0,2" Background="Transparent" BorderBrush="Transparent" Click="NavSetup_Click"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="17,12,17,18">
+                            <Border Background="#121B2A" BorderBrush="#243149" BorderThickness="1" CornerRadius="12" Padding="12">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="#38D39F" Margin="0,0,7,0"/>
+                                        <TextBlock Text="LOCAL CONFIG READY" FontSize="9" FontWeight="Bold" Foreground="#9BAAC1"/>
+                                    </StackPanel>
+                                    <TextBlock Text="No client injection. Flight is enabled only in experiences where you install the Studio package."
+                                               TextWrapping="Wrap" FontSize="10" Foreground="#78869D" Margin="0,9,0,0" LineHeight="15"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="SKY PIXEL  ·  BUILD 0.1.0" FontSize="9" Foreground="#536078" Margin="4,14,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Grid Grid.Column="1" Margin="28,24,28,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="28"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                        <TextBlock x:Name="PageEyebrow" Text="CONTROL CENTER" FontSize="10" FontWeight="Bold" Foreground="#A78BFA"/>
+                        <TextBlock x:Name="PageTitle" Text="Overview" FontSize="28" FontWeight="Bold" Foreground="#F5F6FC" Margin="0,5,0,0"/>
+                        <TextBlock x:Name="PageDescription" Text="Configure a reusable flight package for your own Roblox experiences."
+                                   FontSize="12" Foreground="#8996AA" Margin="0,5,0,0"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <ScrollViewer x:Name="OverviewPage" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Background="#15162A" BorderBrush="#3A3266" BorderThickness="1" CornerRadius="16" Padding="23" Margin="0,0,0,16">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="170"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <Border Background="#29204A" CornerRadius="5" Padding="8,4" HorizontalAlignment="Left">
+                                                <TextBlock Text="AUTHORIZED EXPERIENCE TOOL" Foreground="#C6B7FF" FontSize="9" FontWeight="Bold"/>
+                                            </Border>
+                                            <TextBlock Text="Move freely. Test safely." FontSize="25" FontWeight="Bold" Margin="0,13,0,5"/>
+                                            <TextBlock Text="Tune flight speed, assign your own keys, and export the server/client scripts for Roblox Studio."
+                                                       FontSize="12" Foreground="#A5AEC1" TextWrapping="Wrap" MaxWidth="590" LineHeight="18"/>
+                                            <Button Content="Configure Flight Lab  →" HorizontalAlignment="Left" Margin="0,18,0,0"
+                                                    Background="#7854DB" BorderBrush="#9877F4" Click="NavFlight_Click"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Background="#211C3D" CornerRadius="14" Padding="16" Margin="8,0,0,0">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="FLIGHT SPEED" FontSize="9" FontWeight="Bold" Foreground="#AAA0D7" HorizontalAlignment="Center"/>
+                                                <TextBlock x:Name="OverviewSpeedText" Text="60" FontSize="39" FontWeight="Bold" Foreground="#F7F4FF" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                                <TextBlock Text="STUDS / SEC" FontSize="9" Foreground="#9A90C6" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="13" Padding="18" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="CONTROL PROFILE" FontSize="10" FontWeight="Bold" Foreground="#8996AA"/>
+                                            <TextBlock x:Name="OverviewToggleKey" Text="Q" FontSize="24" FontWeight="Bold" Foreground="#D9CCFF" Margin="0,9,0,2"/>
+                                            <TextBlock Text="Flight toggle key" FontSize="11" Foreground="#8492A8"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="1" Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="13" Padding="18" Margin="8,0,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="POSITION LOCK" FontSize="10" FontWeight="Bold" Foreground="#8996AA"/>
+                                            <TextBlock x:Name="OverviewLockKey" Text="L" FontSize="24" FontWeight="Bold" Foreground="#8CE7C2" Margin="0,9,0,2"/>
+                                            <TextBlock Text="Hold in place / resume movement" FontSize="11" Foreground="#8492A8"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="13" Padding="18">
+                                    <StackPanel>
+                                        <TextBlock Text="HOW THE PROJECT WORKS" FontSize="11" FontWeight="Bold" Foreground="#DCE2EE"/>
+                                        <TextBlock Text="1. Configure controls in this desktop app.  2. Export the Roblox package.  3. Install its server Script and LocalScript in the appropriate services in your own Studio experience."
+                                                   FontSize="11" Foreground="#8996AA" TextWrapping="Wrap" LineHeight="18" Margin="0,9,0,0"/>
+                                        <TextBlock Text="To support multiple maps inside one experience, install the package in each place that needs Flight Lab. It cannot modify unrelated public games."
+                                                   FontSize="11" Foreground="#AFA4D9" TextWrapping="Wrap" LineHeight="18" Margin="0,9,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <ScrollViewer x:Name="FlightPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Text="MOVEMENT PROFILE" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
+                                        <TextBlock Text="Maximum flight speed" FontSize="12" Foreground="#8D9AB0" Margin="0,15,0,0"/>
+                                        <DockPanel Margin="0,7,0,0">
+                                            <TextBlock x:Name="SpeedValueText" Text="60" DockPanel.Dock="Right" FontSize="19" FontWeight="Bold" Foreground="#C4B5FD" Margin="10,0,0,0"/>
+                                            <Slider x:Name="SpeedSlider" Minimum="10" Maximum="160" Value="60" TickFrequency="5"
+                                                    IsSnapToTickEnabled="False" VerticalAlignment="Center" ValueChanged="SpeedSlider_ValueChanged"/>
+                                        </DockPanel>
+                                        <TextBlock Text="The server enforces this configured maximum; clients cannot request a higher speed."
+                                                   FontSize="10" Foreground="#738198" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20">
+                                    <StackPanel>
+                                        <TextBlock Text="FLIGHT BEHAVIOUR" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
+                                        <Grid Margin="0,13,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Hold-position lock" FontWeight="SemiBold" FontSize="12"/>
+                                                <TextBlock Text="Press the Lock key while flying to pause movement in place. Press it again to resume."
+                                                           FontSize="10" Foreground="#8492A8" TextWrapping="Wrap" Margin="0,4,15,0"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Background="#172C2A" CornerRadius="8" Padding="11,7">
+                                                <TextBlock Text="AVAILABLE" Foreground="#7DE0B6" FontSize="9" FontWeight="Bold"/>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <ScrollViewer x:Name="KeybindsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20">
+                                    <StackPanel>
+                                        <TextBlock Text="CUSTOM HOTKEYS" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
+                                        <TextBlock Text="Select a key field, then press the key you want to assign. Duplicate bindings are rejected."
+                                                   FontSize="11" Foreground="#8492A8" Margin="0,7,0,16" TextWrapping="Wrap"/>
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="0,0,12,12">
+                                                <TextBlock Text="TOGGLE FLIGHT" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <Button x:Name="ToggleKeyButton" Content="Q" Tag="ToggleKey" Click="BindKey_Click" HorizontalAlignment="Stretch"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="12,0,0,12">
+                                                <TextBlock Text="HOLD POSITION / LOCK" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <Button x:Name="LockKeyButton" Content="L" Tag="LockKey" Click="BindKey_Click" HorizontalAlignment="Stretch"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,12">
+                                                <TextBlock Text="MOVE FORWARD" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <Button x:Name="ForwardKeyButton" Content="W" Tag="ForwardKey" Click="BindKey_Click"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="12,0,0,12">
+                                                <TextBlock Text="MOVE BACKWARD" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <Button x:Name="BackwardKeyButton" Content="S" Tag="BackwardKey" Click="BindKey_Click"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,12">
+                                                <TextBlock Text="MOVE LEFT" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <Button x:Name="LeftKeyButton" Content="A" Tag="LeftKey" Click="BindKey_Click"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="12,0,0,12">
+                                                <TextBlock Text="MOVE RIGHT" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <Button x:Name="RightKeyButton" Content="D" Tag="RightKey" Click="BindKey_Click"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,0">
+                                                <TextBlock Text="ASCEND" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <Button x:Name="AscendKeyButton" Content="Space" Tag="AscendKey" Click="BindKey_Click"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="12,0,0,0">
+                                                <TextBlock Text="DESCEND" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <Button x:Name="DescendKeyButton" Content="LeftControl" Tag="DescendKey" Click="BindKey_Click"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                        <TextBlock x:Name="CaptureHintText" Text="All keybinds are saved automatically on this PC."
+                                                   FontSize="10" Foreground="#AFA4D9" Margin="0,18,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <ScrollViewer x:Name="SetupPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Text="EXPERIENCE ACCESS" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
+                                        <TextBlock Text="Roblox User ID (optional)" FontSize="11" Foreground="#9AA7BC" Margin="0,14,0,6"/>
+                                        <TextBox x:Name="RobloxUserIdBox" MaxLength="20" TextChanged="RobloxUserIdBox_TextChanged"/>
+                                        <TextBlock Text="Leave this empty for Roblox Studio testing only. Add your own Roblox User ID to permit the configured account in a published experience."
+                                                   FontSize="10" Foreground="#8190A7" TextWrapping="Wrap" Margin="0,7,0,0" LineHeight="16"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20">
+                                    <StackPanel>
+                                        <TextBlock Text="EXPORT ROBLOX PACKAGE" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
+                                        <TextBlock Text="Creates a ZIP containing the configured client LocalScript, server Script, and installation guide. Nothing is injected into the Roblox client."
+                                                   FontSize="11" Foreground="#8795AB" TextWrapping="Wrap" Margin="0,8,0,16" LineHeight="17"/>
+                                        <Button Content="Export Flight Lab Package  →" Background="#7854DB" BorderBrush="#9877F4"
+                                                HorizontalAlignment="Left" Click="Export_Click"/>
+                                        <TextBlock x:Name="ExportPathText" Text="The ZIP will be saved in DocumentsSkyExecutorRbx."
+                                                   FontSize="10" Foreground="#AFA4D9" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <DockPanel Grid.Row="2" LastChildFill="True" VerticalAlignment="Center">
+                        <TextBlock x:Name="StatusText" Text="Ready · Settings saved locally" FontSize="10" Foreground="#76849B" VerticalAlignment="Center"/>
+                        <TextBlock Text=".NET 10  ·  WINDOWS x64" DockPanel.Dock="Right" FontSize="9" Foreground="#59677E" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
