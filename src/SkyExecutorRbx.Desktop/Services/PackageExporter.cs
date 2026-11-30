@@ -64,36 +64,38 @@ public static class PackageExporter
             ? "Studio-only: the server script will reject flight requests outside Roblox Studio."
             : $"Live access is restricted to Roblox User ID {settings.RobloxUserId.Trim()} (Studio test sessions are also allowed).";
 
-        return $"""# SkyExecutorRbx Flight Lab
-
-## Installation
-
-1. Open a Roblox experience that you own or are authorized to modify in Roblox Studio.
-2. In Explorer, open ServerScriptService.
-3. Create a Script named SkyFlightServer and paste the contents of SkyFlightServer.server.lua.
-4. In Explorer, open StarterPlayer > StarterPlayerScripts.
-5. Create a LocalScript named SkyFlightClient and paste the contents of SkyFlightClient.client.lua.
-6. Press Play in Studio and press {settings.ToggleKey} to toggle flight.
-7. Press {settings.LockKey} while flying to hold the character in place. Press it again to resume movement.
-
-## Controls
-
-- Toggle flight: {settings.ToggleKey}
-- Forward / backward: {settings.ForwardKey} / {settings.BackwardKey}
-- Left / right: {settings.LeftKey} / {settings.RightKey}
-- Ascend / descend: {settings.AscendKey} / {settings.DescendKey}
-- Hold-position lock: {settings.LockKey}
-- Maximum configured speed: {settings.FlightSpeed}
-
-## Access control
-
-{liveAccess}
-
-The server script validates requests and clamps movement speed. Do not remove its authorization check from a published experience.
-
-## Multi-map use
-
-Install both scripts in every place/map within your own experience where Flight Lab should be available. This package cannot enable flight in unrelated Roblox games that have not installed it.
-""";
+        return string.Join(Environment.NewLine, new[]
+        {
+            "# SkyExecutorRbx Flight Lab",
+            "",
+            "## Installation",
+            "",
+            "1. Open a Roblox experience that you own or are authorized to modify in Roblox Studio.",
+            "2. In Explorer, open ServerScriptService.",
+            "3. Create a Script named SkyFlightServer and paste the contents of SkyFlightServer.server.lua.",
+            "4. In Explorer, open StarterPlayer > StarterPlayerScripts.",
+            "5. Create a LocalScript named SkyFlightClient and paste the contents of SkyFlightClient.client.lua.",
+            $"6. Press {settings.ToggleKey} in Studio to toggle flight.",
+            $"7. Press {settings.LockKey} while flying to hold the character in place. Press it again to resume movement.",
+            "",
+            "## Controls",
+            "",
+            $"- Toggle flight: {settings.ToggleKey}",
+            $"- Forward / backward: {settings.ForwardKey} / {settings.BackwardKey}",
+            $"- Left / right: {settings.LeftKey} / {settings.RightKey}",
+            $"- Ascend / descend: {settings.AscendKey} / {settings.DescendKey}",
+            $"- Hold-position lock: {settings.LockKey}",
+            $"- Maximum configured speed: {settings.FlightSpeed}",
+            "",
+            "## Access control",
+            "",
+            liveAccess,
+            "",
+            "The server script validates requests and clamps movement speed. Do not remove its authorization check from a published experience.",
+            "",
+            "## Multi-map use",
+            "",
+            "Install both scripts in every place/map within your own experience where Flight Lab should be available. This package cannot enable flight in unrelated Roblox games that have not installed it."
+        });
     }
 }
