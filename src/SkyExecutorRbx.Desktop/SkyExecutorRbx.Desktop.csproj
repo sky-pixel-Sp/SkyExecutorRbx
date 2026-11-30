@@ -15,5 +15,6 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets\SkyFlight.client.lua" LogicalName="SkyExecutorRbx.Assets.SkyFlight.client.lua" />
     <EmbeddedResource Include="Assets\SkyFlight.server.lua" LogicalName="SkyExecutorRbx.Assets.SkyFlight.server.lua" />
+    <EmbeddedResource Include="Assets\SkyServerConsole.client.lua" LogicalName="SkyExecutorRbx.Assets.SkyServerConsole.client.lua" />
   </ItemGroup>
 </Project>
