@@ -183,6 +183,6 @@ end
 Players.PlayerAdded:Connect(bindPlayer)
 Players.PlayerRemoving:Connect(stopFlight)
 
-for _, player in Players:GetPlayers() do
+for _, player in ipairs(Players:GetPlayers()) do
     bindPlayer(player)
 end
