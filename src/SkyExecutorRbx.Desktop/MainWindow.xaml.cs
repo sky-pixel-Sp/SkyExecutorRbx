@@ -133,10 +133,10 @@ public partial class MainWindow : Window
 
     private static string? ToRobloxKey(Key key)
     {
-        if (key >= Key.A && key <= Key.Z)
+        if ((int)key >= (int)Key.A && (int)key <= (int)Key.Z)
             return key.ToString();
 
-        if (key >= Key.D0 && key <= Key.D9)
+        if ((int)key >= (int)Key.D0 && (int)key <= (int)Key.D9)
         {
             string[] names = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
             return names[(int)key - (int)Key.D0];
@@ -150,7 +150,7 @@ public partial class MainWindow : Window
             Key.LeftShift => "LeftShift",
             Key.RightShift => "RightShift",
             Key.Tab => "Tab",
-            Key.Return => "Enter",
+            Key.Return => "Return",
             Key.Escape => "Escape",
             Key.Back => "Backspace",
             Key.CapsLock => "CapsLock",
