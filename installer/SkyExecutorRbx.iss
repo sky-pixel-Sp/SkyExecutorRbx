@@ -10,7 +10,7 @@ AppId={{7A4E8C33-E3E8-4F17-AD04-4A2D84B7DDA1}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
-DefaultDirName={autopf}\SkyExecutorRbx
+DefaultDirName={localappdata}\Programs\SkyExecutorRbx
 DefaultGroupName={#AppName}
 OutputDir=..\artifacts\installer
 OutputBaseFilename=SkyExecutorRbx-Setup
@@ -23,7 +23,7 @@ UninstallDisplayIcon={app}\SkyExecutorRbx.exe
 DisableProgramGroupPage=yes
 
 [Files]
-Source: "{#AppSource}\SkyExecutorRbx.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#AppSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\SkyExecutorRbx"; Filename: "{app}\SkyExecutorRbx.exe"
