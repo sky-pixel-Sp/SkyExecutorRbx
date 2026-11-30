@@ -1,5 +1,6 @@
 -- SkyExecutorRbx Flight Lab - server authority layer
 -- Install as a Script in ServerScriptService of an experience you own or may modify.
+-- The server command endpoint exposes only fixed, validated operations. It does not run arbitrary Luau.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,19 +11,26 @@ local CONFIG = {
     MaxSpeed = __MAX_SPEED__,
 }
 
-local remote = ReplicatedStorage:FindFirstChild("SkyFlightRemote")
-if remote and not remote:IsA("RemoteEvent") then
-    remote:Destroy()
-    remote = nil
+local function getOrCreateRemote(name, className)
+    local existing = ReplicatedStorage:FindFirstChild(name)
+    if existing and not existing:IsA(className) then
+        existing:Destroy()
+        existing = nil
+    end
+
+    if not existing then
+        existing = Instance.new(className)
+        existing.Name = name
+        existing.Parent = ReplicatedStorage
+    end
+
+    return existing
 end
 
-if not remote then
-    remote = Instance.new("RemoteEvent")
-    remote.Name = "SkyFlightRemote"
-    remote.Parent = ReplicatedStorage
-end
-
+local flightRemote = getOrCreateRemote("SkyFlightRemote", "RemoteEvent")
+local commandRemote = getOrCreateRemote("SkyServerCommand", "RemoteFunction")
 local flightStates = {}
+local commandTimestamps = {}
 
 local function isAuthorized(player)
     if RunService:IsStudio() then
@@ -103,11 +111,10 @@ local function startFlight(player)
         AlignOrientation = alignOrientation,
         Humanoid = humanoid,
         PreviousAutoRotate = previousAutoRotate,
-        Locked = false,
     }
 end
 
-remote.OnServerEvent:Connect(function(player, action, payload)
+flightRemote.OnServerEvent:Connect(function(player, action, payload)
     if not isAuthorized(player) then
         return
     end
@@ -115,7 +122,7 @@ remote.OnServerEvent:Connect(function(player, action, payload)
     if action == "Activate" then
         if payload == true then
             startFlight(player)
-        else
+        elseif payload == false then
             stopFlight(player)
         end
         return
@@ -123,14 +130,6 @@ remote.OnServerEvent:Connect(function(player, action, payload)
 
     local state = flightStates[player]
     if not state then
-        return
-    end
-
-    if action == "Lock" then
-        state.Locked = payload == true
-        if state.Locked and state.LinearVelocity then
-            state.LinearVelocity.VectorVelocity = Vector3.zero
-        end
         return
     end
 
@@ -154,11 +153,6 @@ remote.OnServerEvent:Connect(function(player, action, payload)
         return
     end
 
-    if state.Locked then
-        state.LinearVelocity.VectorVelocity = Vector3.zero
-        return
-    end
-
     local speed = math.clamp(CONFIG.MaxSpeed, 10, 160)
     state.LinearVelocity.VectorVelocity = direction * speed
 
@@ -174,6 +168,73 @@ remote.OnServerEvent:Connect(function(player, action, payload)
     end
 end)
 
+local function getOwnHumanoid(player)
+    local character = player.Character
+    if not character then
+        return nil
+    end
+
+    return character:FindFirstChildOfClass("Humanoid")
+end
+
+commandRemote.OnServerInvoke = function(player, commandLine)
+    if not isAuthorized(player) then
+        return false, "Permission denied. This User ID is not on the developer allowlist."
+    end
+
+    if typeof(commandLine) ~= "string" or #commandLine == 0 or #commandLine > 120 then
+        return false, "Invalid command text."
+    end
+
+    local now = os.clock()
+    local previous = commandTimestamps[player] or 0
+    if now - previous < 0.35 then
+        return false, "Please wait briefly before sending another command."
+    end
+    commandTimestamps[player] = now
+
+    local command, argument = commandLine:match("^%s*(%S+)%s*(.-)%s*$")
+    command = string.lower(command or "")
+    argument = argument or ""
+
+    if command == "status" then
+        return true, string.format(
+            "Server online · %d player(s) · max flight speed %d",
+            #Players:GetPlayers(),
+            math.clamp(CONFIG.MaxSpeed, 10, 160)
+        )
+    elseif command == "heal" then
+        local humanoid = getOwnHumanoid(player)
+        if not humanoid or humanoid.Health <= 0 then
+            return false, "Your character is unavailable or has been eliminated."
+        end
+        humanoid.Health = humanoid.MaxHealth
+        return true, "Server healed your character."
+    elseif command == "walkspeed" then
+        local requestedSpeed = tonumber(argument)
+        if not requestedSpeed or requestedSpeed % 1 ~= 0 or requestedSpeed < 8 or requestedSpeed > 32 then
+            return false, "Usage: walkspeed 8-32"
+        end
+
+        local humanoid = getOwnHumanoid(player)
+        if not humanoid or humanoid.Health <= 0 then
+            return false, "Your character is unavailable or has been eliminated."
+        end
+
+        humanoid.WalkSpeed = requestedSpeed
+        return true, string.format("Server set your WalkSpeed to %d.", requestedSpeed)
+    elseif command == "respawn" then
+        task.defer(function()
+            if player.Parent == Players then
+                player:LoadCharacter()
+            end
+        end)
+        return true, "Server respawn requested."
+    end
+
+    return false, "Unknown command. Allowed: status, heal, respawn, walkspeed 8-32."
+end
+
 local function bindPlayer(player)
     player.CharacterAdded:Connect(function()
         stopFlight(player)
@@ -181,7 +242,10 @@ local function bindPlayer(player)
 end
 
 Players.PlayerAdded:Connect(bindPlayer)
-Players.PlayerRemoving:Connect(stopFlight)
+Players.PlayerRemoving:Connect(function(player)
+    stopFlight(player)
+    commandTimestamps[player] = nil
+end)
 
 for _, player in ipairs(Players:GetPlayers()) do
     bindPlayer(player)
