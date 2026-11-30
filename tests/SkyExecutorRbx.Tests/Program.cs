@@ -80,7 +80,7 @@ using (var archive = ZipFile.OpenRead(zipPath))
         Check(server.Contains("123456789", StringComparison.Ordinal) &&
               server.Contains("MaxSpeed = 72", StringComparison.Ordinal) &&
               server.Contains("commandRemote.OnServerInvoke", StringComparison.Ordinal) &&
-              server.Contains('command == "walkspeed"', StringComparison.Ordinal) &&
+              server.Contains("command == \"walkspeed\"", StringComparison.Ordinal) &&
               !server.Contains("loadstring", StringComparison.OrdinalIgnoreCase) &&
               !server.Contains("__MAX_SPEED__", StringComparison.Ordinal),
               "exported server script includes validated fixed server commands without arbitrary code evaluation");
