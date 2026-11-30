@@ -1,0 +1,65 @@
+name: SkyExecutorRbx Windows Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore src/SkyExecutorRbx.Desktop/SkyExecutorRbx.Desktop.csproj
+
+      - name: Build
+        run: dotnet build src/SkyExecutorRbx.Desktop/SkyExecutorRbx.Desktop.csproj --configuration Release --no-restore
+
+      - name: Run validation tests
+        run: dotnet run --project tests/SkyExecutorRbx.Tests/SkyExecutorRbx.Tests.csproj --configuration Release
+
+      - name: Publish self-contained Windows x64 app
+        shell: pwsh
+        run: dotnet publish src/SkyExecutorRbx.Desktop/SkyExecutorRbx.Desktop.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output artifacts/publish
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found at $iscc" }
+          & $iscc "installer/SkyExecutorRbx.iss" "/DAppSource=$((Resolve-Path 'artifacts/publish').Path)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows installer and portable app
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkyExecutorRbx-Windows-x64
+          path: |
+            artifacts/installer/SkyExecutorRbx-Setup.exe
+            artifacts/publish/SkyExecutorRbx.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach installer to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/installer/SkyExecutorRbx-Setup.exe
