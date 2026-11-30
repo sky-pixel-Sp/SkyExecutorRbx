@@ -119,9 +119,9 @@
                                     </Border>
                                     <Border Grid.Column="1" Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="13" Padding="18" Margin="8,0,0,0">
                                         <StackPanel>
-                                            <TextBlock Text="POSITION LOCK" FontSize="10" FontWeight="Bold" Foreground="#8996AA"/>
+                                            <TextBlock Text="CAMERA LOCK" FontSize="10" FontWeight="Bold" Foreground="#8996AA"/>
                                             <TextBlock x:Name="OverviewLockKey" Text="L" FontSize="24" FontWeight="Bold" Foreground="#8CE7C2" Margin="0,9,0,2"/>
-                                            <TextBlock Text="Hold in place / resume movement" FontSize="11" Foreground="#8492A8"/>
+                                            <TextBlock Text="Follow configured player camera" FontSize="11" Foreground="#8492A8"/>
                                         </StackPanel>
                                     </Border>
                                 </Grid>
@@ -155,21 +155,30 @@
                                 </Border>
                                 <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20">
                                     <StackPanel>
-                                        <TextBlock Text="FLIGHT BEHAVIOUR" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
+                                        <TextBlock Text="CAMERA LOCK & SHIFT LOCK" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
                                         <Grid Margin="0,13,0,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
-                                                <TextBlock Text="Hold-position lock" FontWeight="SemiBold" FontSize="12"/>
-                                                <TextBlock Text="Press the Lock key while flying to pause movement in place. Press it again to resume."
+                                                <TextBlock Text="Camera Lock Player" FontWeight="SemiBold" FontSize="12"/>
+                                                <TextBlock Text="Press the Lock key to follow the configured player. The camera stays on Roblox Custom mode and does not change mouse behaviour, so Shift Lock remains available."
                                                            FontSize="10" Foreground="#8492A8" TextWrapping="Wrap" Margin="0,4,15,0"/>
                                             </StackPanel>
                                             <Border Grid.Column="1" Background="#172C2A" CornerRadius="8" Padding="11,7">
                                                 <TextBlock Text="AVAILABLE" Foreground="#7DE0B6" FontSize="9" FontWeight="Bold"/>
                                             </Border>
                                         </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,16,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="CAMERA LOCK TARGET" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
+                                        <TextBlock Text="Exact Roblox username to follow" FontSize="12" Foreground="#8D9AB0" Margin="0,12,0,6"/>
+                                        <TextBox x:Name="CameraTargetNameBox" MaxLength="20" TextChanged="CameraTargetNameBox_TextChanged"/>
+                                        <TextBlock Text="Use the player's username, not Display Name. Leave empty to disable Camera Lock until a target is configured. Shift Lock keys are reserved and will not be rebound by this feature."
+                                                   FontSize="10" Foreground="#8190A7" TextWrapping="Wrap" Margin="0,7,0,0" LineHeight="16"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -188,7 +197,7 @@
                                                 <Button x:Name="ToggleKeyButton" Content="Q" Tag="ToggleKey" Click="BindKey_Click" HorizontalAlignment="Stretch"/>
                                             </StackPanel>
                                             <StackPanel Margin="12,0,0,12">
-                                                <TextBlock Text="HOLD POSITION / LOCK" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                <TextBlock Text="CAMERA LOCK PLAYER" FontSize="9" Foreground="#7F8DA4" FontWeight="Bold" Margin="0,0,0,5"/>
                                                 <Button x:Name="LockKeyButton" Content="L" Tag="LockKey" Click="BindKey_Click" HorizontalAlignment="Stretch"/>
                                             </StackPanel>
                                             <StackPanel Margin="0,0,12,12">
@@ -237,11 +246,11 @@
                                 <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20">
                                     <StackPanel>
                                         <TextBlock Text="EXPORT ROBLOX PACKAGE" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
-                                        <TextBlock Text="Creates a ZIP containing the configured client LocalScript, server Script, and installation guide. Nothing is injected into the Roblox client."
+                                        <TextBlock Text="Creates a ZIP with Flight LocalScript, server-authoritative Flight Script, Camera Lock settings, and the allowlisted Server Command Console. No Roblox client injection is used."
                                                    FontSize="11" Foreground="#8795AB" TextWrapping="Wrap" Margin="0,8,0,16" LineHeight="17"/>
                                         <Button Content="Export Flight Lab Package  →" Background="#7854DB" BorderBrush="#9877F4"
                                                 HorizontalAlignment="Left" Click="Export_Click"/>
-                                        <TextBlock x:Name="ExportPathText" Text="The ZIP will be saved in DocumentsSkyExecutorRbx."
+                                        <TextBlock x:Name="ExportPathText" Text="The ZIP will be saved in Documents\\SkyExecutorRbx."
                                                    FontSize="10" Foreground="#AFA4D9" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                     </StackPanel>
                                 </Border>
