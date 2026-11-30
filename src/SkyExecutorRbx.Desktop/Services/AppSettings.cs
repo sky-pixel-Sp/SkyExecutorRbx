@@ -84,6 +84,12 @@ public static class SettingsValidator
                 error = $"{pair.Key} key '{pair.Value}' is not supported.";
                 return false;
             }
+
+            if (pair.Value is "LeftShift" or "RightShift")
+            {
+                error = "Shift keys are reserved for Roblox Shift Lock and cannot be assigned to SkyExecutorRbx controls.";
+                return false;
+            }
         }
 
         var duplicate = bindings
@@ -93,12 +99,6 @@ public static class SettingsValidator
         if (duplicate is not null)
         {
             error = $"The {duplicate.Key} key is assigned more than once.";
-            return false;
-        }
-
-        if (settings.LockKey is "LeftShift" or "RightShift")
-        {
-            error = "Camera Lock cannot use Shift because Roblox Shift Lock must remain available.";
             return false;
         }
 
