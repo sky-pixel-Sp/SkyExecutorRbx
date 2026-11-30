@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using SkyExecutorRbx.Services;
 
 namespace SkyExecutorRbx;
@@ -231,7 +232,7 @@ public partial class MainWindow : Window
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is Button)
+        if (IsWithinButton(e.OriginalSource as DependencyObject))
             return;
 
         if (e.ClickCount == 2)
@@ -244,10 +245,23 @@ public partial class MainWindow : Window
             DragMove();
     }
 
-    private void WindowMin_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private static bool IsWithinButton(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is Button)
+                return true;
+            source = VisualTreeHelper.GetParent(source);
+        }
+        return false;
+    }
+
+    private void WindowMin_Click(object sender, RoutedEventArgs e) => this.WindowState = System.Windows.WindowState.Minimized;
 
     private void WindowMax_Click(object sender, RoutedEventArgs e) =>
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        this.WindowState = this.WindowState == System.Windows.WindowState.Maximized
+            ? System.Windows.WindowState.Normal
+            : System.Windows.WindowState.Maximized;
 
     private void WindowClose_Click(object sender, RoutedEventArgs e) => Close();
 }
