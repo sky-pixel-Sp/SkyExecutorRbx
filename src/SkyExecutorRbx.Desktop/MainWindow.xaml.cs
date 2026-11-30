@@ -20,6 +20,7 @@ public partial class MainWindow : Window
 
         SpeedSlider.Value = Math.Clamp(_settings.FlightSpeed, 10, 160);
         RobloxUserIdBox.Text = _settings.RobloxUserId;
+        CameraTargetNameBox.Text = _settings.CameraTargetName;
         RefreshControls();
         ShowPage("overview");
     }
@@ -50,7 +51,7 @@ public partial class MainWindow : Window
 
         (PageEyebrow.Text, PageTitle.Text, PageDescription.Text) = page switch
         {
-            "flight" => ("MOVEMENT CONFIGURATION", "Flight Lab", "Tune movement speed and hold-position behaviour for your integrated Studio package."),
+            "flight" => ("MOVEMENT CONFIGURATION", "Flight Lab", "Tune movement speed and camera-follow behaviour for your integrated Studio package."),
             "keybinds" => ("INPUT CONFIGURATION", "Keybinds", "Choose the exact keyboard controls used by the Roblox Flight Lab package."),
             "setup" => ("EXPERIENCE INTEGRATION", "Studio Setup", "Export the client and server scripts for a Roblox experience you own or are authorized to modify."),
             _ => ("CONTROL CENTER", "Overview", "Configure a reusable flight package for your own Roblox experiences.")
@@ -186,6 +187,18 @@ public partial class MainWindow : Window
             case "LockKey": _settings.LockKey = value; break;
             default: throw new ArgumentOutOfRangeException(nameof(propertyName));
         }
+    }
+
+    private void CameraTargetNameBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isInitializing || CameraTargetNameBox is null)
+            return;
+
+        _settings.CameraTargetName = CameraTargetNameBox.Text.Trim();
+        if (SettingsValidator.Validate(_settings, out var error))
+            SaveSettings();
+        else
+            StatusText.Text = error;
     }
 
     private void RobloxUserIdBox_TextChanged(object sender, TextChangedEventArgs e)
