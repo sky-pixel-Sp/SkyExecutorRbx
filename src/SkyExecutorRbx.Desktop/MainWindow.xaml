@@ -155,7 +155,7 @@
                                 </Border>
                                 <Border Background="#111927" BorderBrush="#253249" BorderThickness="1" CornerRadius="14" Padding="20">
                                     <StackPanel>
-                                        <TextBlock Text="CAMERA LOCK & SHIFT LOCK" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
+                                        <TextBlock Text="CAMERA LOCK &amp; SHIFT LOCK" FontSize="11" FontWeight="Bold" Foreground="#DDE3F0"/>
                                         <Grid Margin="0,13,0,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
