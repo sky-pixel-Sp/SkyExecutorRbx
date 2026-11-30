@@ -226,7 +226,7 @@ commandRemote.OnServerInvoke = function(player, commandLine)
     elseif command == "respawn" then
         task.defer(function()
             if player.Parent == Players then
-                player:LoadCharacter()
+                player:LoadCharacterAsync()
             end
         end)
         return true, "Server respawn requested."
